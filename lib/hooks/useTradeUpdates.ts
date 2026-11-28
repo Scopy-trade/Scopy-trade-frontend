@@ -32,6 +32,7 @@ function toTradePatch(data: Record<string, unknown>): TradePatch | null {
     "direction",
     "entryPrice",
     "entryFillPrice",
+    "entryFilledQuantity",
     "tp",
     "sl",
     "quantity",

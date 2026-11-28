@@ -29,16 +29,13 @@ export default function TradeDetailsModal({
   const [closing, setClosing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const tradeId = trade?._id;
 
   useEffect(() => {
-    if (!trade) return;
-    setEntryPrice(trade.entryPrice);
-    setTp(trade.tp);
-    setSl(trade.sl);
     setEditing(false);
     setError(null);
     setNotice(null);
-  }, [trade?._id]);
+  }, [tradeId]);
 
   useEffect(() => {
     if (!trade) return;
@@ -50,13 +47,18 @@ export default function TradeDetailsModal({
   }, [trade, onClose]);
 
   if (!trade) return null;
-  const entryEditable = trade.status === "pending" && !trade.entryFillPrice;
+  const active = trade.status === "pending" || trade.status === "filled";
+  const editable = canEdit && active;
+  const entryEditable = trade.status === "pending" && !trade.entryFillPrice &&
+    !(Number(trade.entryFilledQuantity) > 0) && trade.entryEditable !== false;
+  const changed = (entryEditable && Number(entryPrice) !== Number(trade.entryPrice)) ||
+    Number(tp) !== Number(trade.tp) || Number(sl) !== Number(trade.sl);
   const inputClass =
     "w-full rounded-lg border border-white/10 bg-surface-container-highest px-3 py-2 font-mono outline-none focus:border-secondary disabled:cursor-not-allowed disabled:opacity-50";
 
   async function save(event: FormEvent) {
     event.preventDefault();
-    if (!trade) return;
+    if (!trade || !editing || !editable || saving || closing || !changed) return;
     const values = [Number(entryPrice), Number(tp), Number(sl)];
     if (values.some((value) => !Number.isFinite(value) || value <= 0)) {
       setError("All price levels must be positive numbers.");
@@ -151,16 +153,19 @@ export default function TradeDetailsModal({
           )}
 
           <div className="grid gap-4 sm:grid-cols-3">
-            <label className="text-sm text-slate-400">Entry price<input type="number" min="0" step="any" disabled={!editing || !entryEditable} value={entryPrice} onChange={(event) => setEntryPrice(event.target.value)} className={`${inputClass} mt-2`} /></label>
-            <label className="text-sm text-slate-400">Take profit<input type="number" min="0" step="any" disabled={!editing} value={tp} onChange={(event) => setTp(event.target.value)} className={`${inputClass} mt-2`} /></label>
-            <label className="text-sm text-slate-400">Stop loss<input type="number" min="0" step="any" disabled={!editing} value={sl} onChange={(event) => setSl(event.target.value)} className={`${inputClass} mt-2`} /></label>
+            <label className="text-sm text-slate-400">Entry price<input type="number" min="0" step="any" disabled={!editing || !editable || !entryEditable || saving} value={editing ? entryPrice : trade.entryPrice} onChange={(event) => setEntryPrice(event.target.value)} className={`${inputClass} mt-2`} /></label>
+            <label className="text-sm text-slate-400">Take profit<input type="number" min="0" step="any" disabled={!editing || !editable || saving} value={editing ? tp : trade.tp} onChange={(event) => setTp(event.target.value)} className={`${inputClass} mt-2`} /></label>
+            <label className="text-sm text-slate-400">Stop loss<input type="number" min="0" step="any" disabled={!editing || !editable || saving} value={editing ? sl : trade.sl} onChange={(event) => setSl(event.target.value)} className={`${inputClass} mt-2`} /></label>
           </div>
 
           {!entryEditable && <div className="flex items-start gap-2 rounded-lg bg-white/5 p-3 text-xs text-slate-400"><MdLock className="mt-0.5 shrink-0" />Entry price is locked because this order has started filling. TP and SL can still be amended where supported by the connected exchange.</div>}
 
           <div className="flex justify-end gap-3 border-t border-white/10 pt-5">
-            {canEdit && (editing ? <><button type="button" onClick={() => { setEditing(false); setEntryPrice(trade.entryPrice); setTp(trade.tp); setSl(trade.sl); setError(null); }} className="rounded-lg border border-white/10 px-4 py-2 text-sm">Cancel</button><button disabled={saving} className="flex items-center gap-2 rounded-lg bg-secondary px-5 py-2 text-sm font-bold text-on-secondary disabled:opacity-50"><MdSave />{saving ? "Updating exchange..." : "Save changes"}</button></> : <><button type="button" disabled={closing} onClick={() => void closeTrade()} className="rounded-lg border border-tertiary/40 px-5 py-2 text-sm font-bold text-tertiary disabled:opacity-50">{closing ? "Closing trade..." : "Close trade"}</button><button type="button" onClick={() => setEditing(true)} className="flex items-center gap-2 rounded-lg bg-secondary px-5 py-2 text-sm font-bold text-on-secondary"><MdEdit />Edit parameters</button></>)}
-            {!canEdit && <button type="button" onClick={onClose} className="rounded-lg border border-white/10 px-5 py-2 text-sm">Close</button>}
+            {editable && !editing && <button key="close-trade" type="button" disabled={closing} onClick={() => void closeTrade()} className="rounded-lg border border-tertiary/40 px-5 py-2 text-sm font-bold text-tertiary disabled:opacity-50">{closing ? "Closing trade..." : "Close trade"}</button>}
+            {editable && !editing && <button key="edit" type="button" disabled={closing} onClick={() => { setEntryPrice(trade.entryPrice); setTp(trade.tp); setSl(trade.sl); setError(null); setNotice(null); setEditing(true); }} className="flex items-center gap-2 rounded-lg bg-secondary px-5 py-2 text-sm font-bold text-on-secondary disabled:opacity-50"><MdEdit />Edit parameters</button>}
+            {editable && editing && <button key="cancel" type="button" disabled={saving} onClick={() => { setEditing(false); setError(null); }} className="rounded-lg border border-white/10 px-4 py-2 text-sm disabled:opacity-50">Cancel</button>}
+            {editable && editing && <button key="save" type="submit" disabled={saving || !changed} className="flex items-center gap-2 rounded-lg bg-secondary px-5 py-2 text-sm font-bold text-on-secondary disabled:opacity-50"><MdSave />{saving ? "Updating exchange..." : "Save changes"}</button>}
+            {!editable && <button key="dismiss" type="button" onClick={onClose} className="rounded-lg border border-white/10 px-5 py-2 text-sm">Close</button>}
           </div>
         </form>
       </section>

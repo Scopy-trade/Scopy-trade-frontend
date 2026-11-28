@@ -60,6 +60,8 @@ export interface ActiveProTrade {
   direction: "buy" | "sell";
   entryPrice: string;
   entryFillPrice?: string | null;
+  entryFilledQuantity?: string | null;
+  entryEditable?: boolean;
   currentMarketPrice?: string | null;
   currentMarketPriceUpdatedAt?: string | null;
   tp: string;
