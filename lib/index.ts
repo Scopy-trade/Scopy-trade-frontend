@@ -1,49 +1,3 @@
-export interface SignalInterface {
-  _id: string;
-  pair: string;
-  tradeType: "buy" | "sell";
-  logo?: string;
-  logoBg?: string;
-  date?: string;
-  time?: string;
-  entry: number;
-  tp: number;
-  sl: number;
-  result: "profit" | "loss" | "breakeven";
-  status: "active" | "expired";
-  trader?: string;
-  followers?: number;
-  volume?: string;
-  leverage?: string;
-  createdAt: string;
-  direction: "buy" | "sell";
-  notes?: string;
-}
-
-export interface Signal {
-  _id: string;
-  pair: string;
-  tradeType: "BUY" | "SELL";
-  entryPrice: number;
-  tp: number;
-  sl: number;
-  status: "active" | "expired";
-  leverage?: string;
-  trader?: string;
-  result?: "SUCCESS" | "BAD" | "EVEN";
-  tier?: string;
-  notes?: string;
-  winRate?: number;
-  roi30d?: number;
-  pnlPercent?: string;
-  maxDrawdown?: number;
-  copiers?: number;
-  pnl7d?: number;
-  aum?: number;
-  sharpeRatio?: number;
-  createdAt?: string;
-}
-
 export interface TradeOwner {
   _id: string;
   firstName?: string;
@@ -95,7 +49,7 @@ export interface ActiveProTrade {
         exchange: string;
         label?: string;
       };
-  signalId?: { _id: string; notes?: string } | string;
+  notes?: string;
   copiers?: number;
   copyStats?: {
     total: number;
@@ -308,51 +262,4 @@ export interface DashboardStatsResponse {
     pendingKYC: number;
     bannedAccounts: number;
   };
-}
-
-// Signal types based on backend
-
-export interface GetAllSignalsResponse {
-  success: boolean;
-  message: string;
-  signals: SignalInterface[];
-  page: number;
-  limit: number;
-  pageSize: number;
-  pages: number;
-}
-
-export interface DeleteSignalResponse {
-  success: boolean;
-  message: string;
-}
-
-export interface CreateSignalData {
-  pair: string;
-  tp: number;
-  sl: number;
-  entry: number;
-  direction: "buy" | "sell";
-  notes?: string;
-}
-
-export interface UpdateSignalData {
-  pair?: string;
-  tp?: number;
-  sl?: number;
-  entry?: number;
-  direction?: "buy" | "sell";
-  notes?: string;
-}
-
-export interface CreateSignalResponse {
-  success: boolean;
-  message: string;
-  signal: SignalInterface;
-}
-
-export interface UpdateSignalResponse {
-  success: boolean;
-  message: string;
-  signal: SignalInterface;
 }
