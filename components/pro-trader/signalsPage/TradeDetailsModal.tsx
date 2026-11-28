@@ -98,7 +98,7 @@ export default function TradeDetailsModal({
   return (
     <div className="fixed inset-0 z-[110] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="trade-details-title">
       <button type="button" className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={onClose} aria-label="Close trade details" />
-      <section className="relative w-full max-w-2xl overflow-hidden rounded-2xl border border-white/10 bg-surface-container shadow-2xl">
+      <section className="relative max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/10 bg-surface-container shadow-2xl">
         <header className="flex items-start justify-between border-b border-white/10 p-6">
           <div>
             <div className="mb-2 flex items-center gap-2">
@@ -106,6 +106,7 @@ export default function TradeDetailsModal({
               <span className="rounded bg-white/5 px-2 py-1 text-[10px] font-bold uppercase text-slate-400">{trade.status}</span>
             </div>
             <h2 id="trade-details-title" className="text-3xl font-bold text-slate-100">{trade.pair}</h2>
+            <p className="mt-2 break-all font-mono text-xs text-slate-400"><span className="font-sans">Trade ID: </span>{trade.tradeId || "Unavailable"}</p>
             <p className="mt-1 text-sm text-slate-400">{exchangeLabel(trade)} · Opened {new Date(trade.createdAt).toLocaleString()}</p>
           </div>
           <button type="button" onClick={onClose} className="rounded-full p-2 text-slate-400 hover:bg-white/10 hover:text-white" aria-label="Close"><MdClose size={22} /></button>

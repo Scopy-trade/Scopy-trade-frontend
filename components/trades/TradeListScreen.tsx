@@ -8,6 +8,7 @@ import { useTradeUpdates } from "@/lib/hooks/useTradeUpdates";
 import { useSettlementSummary } from "@/lib/hooks/useSettlementSummary";
 import Link from "next/link";
 import TradeDetailsModal from "@/components/pro-trader/signalsPage/TradeDetailsModal";
+import TradeHistoryDetailsModal from "@/components/trades/TradeHistoryDetailsModal";
 
 type Scope = "pro" | "copy" | "admin";
 type Mode = "active" | "history";
@@ -230,7 +231,7 @@ export default function TradeListScreen({
         {scope === "admin" && !loading && !error && pagination.pages > 1 && <div className="flex items-center justify-between border-t border-white/5 px-4 py-3"><p className="text-xs text-slate-500">Page {page} of {pagination.pages}</p><div className="flex gap-2"><button className="rounded-lg border border-white/10 px-3 py-2 text-xs disabled:opacity-40" disabled={page === 1} onClick={() => setPage((value) => Math.max(1, value - 1))}>Previous</button><button className="rounded-lg border border-white/10 px-3 py-2 text-xs disabled:opacity-40" disabled={page === pagination.pages} onClick={() => setPage((value) => Math.min(pagination.pages, value + 1))}>Next</button></div></div>}
       </section>
 
-      <TradeDetailsModal trade={selected} onClose={() => setSelected(null)} canEdit={scope === "pro" && mode === "active"} onUpdated={(updated) => { setTrades((current) => current.map((trade) => trade._id === updated._id ? updated : trade)); setSelected(updated); }} />
+      {mode === "history" ? <TradeHistoryDetailsModal trade={selected} onClose={() => setSelected(null)} /> : <TradeDetailsModal trade={selected} onClose={() => setSelected(null)} canEdit={scope === "pro"} onUpdated={(updated) => { setTrades((current) => current.map((trade) => trade._id === updated._id ? updated : trade)); setSelected(updated); }} />}
     </div>
   );
 }
