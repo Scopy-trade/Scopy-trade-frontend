@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { ProfitShareSummary, tradeService } from "@/lib/api/trades";
 
 export default function ProfitShareCard({ onStatusChange }: { onStatusChange?: (summary: ProfitShareSummary) => void }) {
@@ -8,15 +9,18 @@ export default function ProfitShareCard({ onStatusChange }: { onStatusChange?: (
   const [hash, setHash] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [showPayment, setShowPayment] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const load = useCallback(async () => {
     const result = await tradeService.getProfitShare();
     setSummary(result.profitShare);
+    setLoadError(false);
     onStatusChange?.(result.profitShare);
   }, [onStatusChange]);
   useEffect(() => {
     async function refresh() {
       try { await load(); }
-      catch { setMessage("Settlement details are unavailable. Please refresh to try again."); }
+      catch { setLoadError(true); }
     }
     void refresh();
     const timer = window.setInterval(() => { if (!document.hidden) void refresh(); }, 30_000);
@@ -37,16 +41,27 @@ export default function ProfitShareCard({ onStatusChange }: { onStatusChange?: (
   const invoice = summary?.settlement;
   const required = summary?.settlementRequired || !!invoice;
   const input = "w-full rounded-lg border border-white/15 bg-surface-container-highest px-3 py-2 text-sm text-slate-100";
+  async function copy(value: string, label: string) {
+    try { await navigator.clipboard.writeText(value); setMessage(`${label} copied.`); }
+    catch { setMessage(`Could not copy ${label.toLowerCase()}. Select the field and copy it manually.`); }
+  }
   return <section id="settlement" className={`space-y-4 rounded-xl border p-5 ${required ? "border-amber-400/30 bg-amber-400/10" : "border-white/10"}`}>
     <div><h2 className="text-sm font-bold text-slate-300">Profit-share settlement</h2>
-      <p className="mt-1 text-2xl font-bold">{Number(summary?.pendingAmount || 0).toFixed(2)} USDT accrued</p>
+      <p className="mt-1 text-2xl font-bold">{loadError ? "Unavailable" : summary ? `${Number(summary.pendingAmount).toFixed(2)} USDT accrued` : "Loading settlement..."}</p>
       <p className="mt-2 text-sm text-slate-400">20% of profitable copied trades: 10% for the pro trader and 10% for the platform. Settlement is due at {summary?.threshold || "10.00"} USDT.</p>
       {required && <p className="mt-2 text-amber-300">New copied trades are paused until your payment is confirmed.</p>}
     </div>
-    {invoice && <div className="space-y-4 rounded-lg border border-white/10 p-4">
+    <div className="flex flex-wrap items-center gap-4">
+      {invoice && !loadError && <button type="button" aria-expanded={showPayment} aria-controls="settlement-payment" onClick={() => setShowPayment(value => !value)} className="rounded-lg bg-secondary px-4 py-2 text-sm font-bold text-on-secondary">{showPayment ? "Hide payment instructions" : "Pay settlement"}</button>}
+      <Link href="/dashboard/copy-trader/settlements" className="text-sm text-secondary underline">Settlement history</Link>
+    </div>
+    {loadError && <p role="alert" className="text-sm text-red-300">Settlement details are unavailable. <button type="button" className="underline" onClick={() => { void load().catch(() => setLoadError(true)); }}>Retry</button></p>}
+    {invoice && showPayment && !loadError && <div id="settlement-payment" className="space-y-4 rounded-lg border border-white/10 p-4">
       <p className="text-sm">Send exactly <strong>{invoice.amount} USDT</strong> using <strong>TRON (TRC-20)</strong>. You pay all network and exchange transfer fees separately. Ensure the full invoice amount arrives; keep TRX in your wallet for gas.</p>
       <label className="block space-y-1 text-xs text-slate-400"><span>Receiving wallet</span><input readOnly value={invoice.destinationAddress} onFocus={event => event.target.select()} className={input} /></label>
+      <button type="button" className="text-sm text-secondary underline" onClick={() => void copy(invoice.destinationAddress, "Wallet address")}>Copy wallet address</button>
       <label className="block space-y-1 text-xs text-slate-400"><span>Payment memo - include if your wallet supports it</span><input readOnly value={invoice.memo} onFocus={event => event.target.select()} className={input} /></label>
+      <button type="button" className="text-sm text-secondary underline" onClick={() => void copy(invoice.memo, "Payment memo")}>Copy memo</button>
       <p className="text-xs text-slate-400">Payments with the invoice memo are checked automatically. If your wallet or exchange cannot include a memo, submit the transaction hash below. This invoice amount stays fixed; fees from trades closing later may require another settlement.</p>
       <form className="space-y-3" onSubmit={event => { event.preventDefault(); void verify(); }}>
         <label className="block space-y-1 text-xs text-slate-400"><span>Transaction hash</span><input required pattern="(0[xX])?[a-fA-F0-9]{64}" maxLength={66} value={hash} onChange={event => setHash(event.target.value)} className={input} placeholder="64-character TRON transaction hash" /></label>

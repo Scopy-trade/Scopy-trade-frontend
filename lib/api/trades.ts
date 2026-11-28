@@ -21,6 +21,17 @@ export interface ProfitShareSummary {
   settlement: { _id: string; amount: string; memo: string; destinationAddress: string; status: string } | null;
 }
 
+export interface SettlementInvoice {
+  _id: string;
+  amount: string;
+  status: string;
+  destinationAddress?: string;
+  memo?: string;
+  transactionId?: string;
+  createdAt: string;
+  completedAt?: string;
+}
+
 interface TradeMutationResponse {
   success: boolean;
   message: string;
@@ -97,6 +108,14 @@ export const tradeService = {
     return userApi.get<{ success: boolean; profitShare: ProfitShareSummary }>(
       "/copy-trader/dashboard/profit-share",
     );
+  },
+
+  getSettlementHistory(page = 1) {
+    return userApi.get<{
+      success: boolean;
+      settlements: SettlementInvoice[];
+      pagination: { total: number; page: number; limit: number; pages: number };
+    }>("/copy-trader/dashboard/settlements", { params: { page } });
   },
 
   verifySettlement(settlementId: string, transactionHash: string) {

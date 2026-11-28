@@ -30,7 +30,7 @@ export default function TraderAccountActions({ scope }: { scope: "copy" | "pro" 
   const unavailable = scope === "copy" ? error : financeError;
   return <div className="flex items-center justify-end gap-3">
     <NotificationBell scope={scope} />
-    <Link href={scope === "copy" ? "/dashboard/copy-trader#settlement" : "/dashboard/pro-trader/earnings"}
+    <Link href={scope === "copy" ? "/dashboard/copy-trader/settlements#settlement" : "/dashboard/pro-trader/earnings"}
       title={scope === "copy" ? "Profit-share fees you owe. Your trading funds stay on your exchange." : "Your available earnings for withdrawal"}
       className="flex items-center gap-2 rounded-xl border border-white/10 bg-surface-container px-3 py-2 hover:border-secondary/40">
       <MdAccountBalanceWallet className="shrink-0 text-lg text-secondary" />
