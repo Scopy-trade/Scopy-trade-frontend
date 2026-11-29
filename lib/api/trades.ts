@@ -18,6 +18,13 @@ export interface ProfitShareSummary {
   withdrawalRequired: boolean;
   processing: boolean;
   settlementRequired: boolean;
+  paymentInstructions: {
+    destinationAddress: string;
+    asset: string;
+    network: string;
+    amount: string | null;
+    memo: string | null;
+  };
   settlement: { _id: string; amount: string; memo: string; destinationAddress: string; status: string } | null;
 }
 
