@@ -43,11 +43,13 @@ export default function ProfitShareCard({ onStatusChange }: { onStatusChange?: (
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [showPayment, setShowPayment] = useState(false);
+  const [paymentSummary, setPaymentSummary] = useState<ProfitShareSummary | null>(null);
+  const [verified, setVerified] = useState(false);
   const [fetchingPayment, setFetchingPayment] = useState(false);
   const [paymentError, setPaymentError] = useState("");
   const [loadError, setLoadError] = useState(false);
   const paymentDialog = useRef<HTMLDialogElement>(null);
-  const paymentOpen = showPayment && !!summary?.settlement && !loadError;
+  const paymentOpen = showPayment && !!paymentSummary?.settlement;
 
   useEffect(() => {
     const dialog = paymentDialog.current;
@@ -90,27 +92,32 @@ export default function ProfitShareCard({ onStatusChange }: { onStatusChange?: (
           : "There is no payable invoice yet. Payment details become available when your settlement reaches the minimum.");
         return;
       }
+      setPaymentSummary(result.profitShare);
+      setMessage("");
+      setHash("");
+      setVerified(false);
       setShowPayment(true);
     } catch (error) {
       setPaymentError(error instanceof Error ? error.message : "Could not fetch payment details. Please try again.");
     } finally { setFetchingPayment(false); }
   }
   async function verify() {
-    if (!summary?.settlement) return;
+    if (!paymentSummary?.settlement || verified) return;
     setBusy(true);
     setMessage("");
     try {
-      const result = await tradeService.verifySettlement(summary.settlement._id, hash.trim());
+      const result = await tradeService.verifySettlement(paymentSummary.settlement._id, hash.trim());
       setSummary(result.profitShare);
       onStatusChange?.(result.profitShare);
       setHash(""); setMessage(result.message);
+      setVerified(result.success);
       window.dispatchEvent(new Event("notifications-updated"));
     } catch (error) { setMessage(error instanceof Error ? error.message : "Payment could not be verified yet."); }
     finally { setBusy(false); }
   }
-  const invoice = summary?.settlement;
-  const required = summary?.settlementRequired || !!invoice;
-  const destinationAddress = summary?.paymentInstructions?.destinationAddress || invoice?.destinationAddress || "";
+  const invoice = paymentSummary?.settlement;
+  const required = summary?.settlementRequired || !!summary?.settlement;
+  const destinationAddress = paymentSummary?.paymentInstructions?.destinationAddress || invoice?.destinationAddress || "";
   const input = "w-full rounded-lg border border-white/15 bg-surface-container-highest px-3 py-2 text-sm text-slate-100";
   return <section id="settlement" className={`space-y-4 rounded-xl border p-5 ${required ? "border-amber-400/30 bg-amber-400/10" : "border-white/10"}`}>
     <div><h2 className="text-sm font-bold text-slate-300">Profit-share settlement</h2>
@@ -140,6 +147,7 @@ export default function ProfitShareCard({ onStatusChange }: { onStatusChange?: (
           <button type="button" autoFocus onClick={() => setShowPayment(false)} aria-label="Close payment details" className="flex size-10 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-secondary"><MdClose size={22} aria-hidden="true" /></button>
         </header>
         <div className="space-y-5 p-5 sm:p-6">
+          {!verified && <>
           <div className="rounded-xl border border-secondary/25 bg-secondary/5 p-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Exact amount we must receive</p>
             <div className="mt-2 flex items-center justify-between gap-3">
@@ -148,7 +156,7 @@ export default function ProfitShareCard({ onStatusChange }: { onStatusChange?: (
             </div>
             <p className="mt-3 text-sm leading-relaxed text-slate-300">Adjust the amount you send so that, <strong className="text-slate-100">after all network and exchange withdrawal fees are deducted, we receive exactly {invoice.amount} USDT</strong>. If fees are deducted from your transfer amount, add those fees to the amount you send. Check the final recipient amount before confirming.</p>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 text-sm"><span className="text-slate-400">Send only on this network</span><span className="rounded-md bg-white/5 px-3 py-1.5 font-semibold">{summary?.paymentInstructions?.network || "TRON (TRC-20)"}</span></div>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm"><span className="text-slate-400">Send only on this network</span><span className="rounded-md bg-white/5 px-3 py-1.5 font-semibold">{paymentSummary?.paymentInstructions?.network || "TRON (TRC-20)"}</span></div>
           <div className="space-y-2">
             <label htmlFor="settlement-wallet" className="text-xs font-medium text-slate-400">Platform receiving wallet</label>
             <div className="flex items-center gap-2 rounded-lg border border-white/15 bg-surface-container-highest p-2 pl-3">
@@ -163,21 +171,23 @@ export default function ProfitShareCard({ onStatusChange }: { onStatusChange?: (
               <CopyButton value={invoice.memo} label="Payment memo" />
             </div>
           </div>
-          <p className="text-xs leading-relaxed text-slate-400">Payments with the invoice memo are checked automatically. If your wallet or exchange cannot include a memo, close this window and submit your transaction hash under “Already paid?”. This invoice amount stays fixed; fees from trades closing later may require another settlement. Keep TRX in your wallet for gas when sending from a TRON wallet.</p>
+          <p className="text-xs leading-relaxed text-slate-400">Payments with the invoice memo are checked automatically. If your wallet or exchange cannot include a memo, submit your transaction hash below. This invoice amount stays fixed; fees from trades closing later may require another settlement. Keep TRX in your wallet for gas when sending from a TRON wallet.</p>
+          <div className="space-y-4 border-t border-white/10 pt-5">
+            <h4 className="font-bold text-slate-100">Already paid? Verify your payment</h4>
+            <p className="text-sm text-slate-400">Paste the TRON transaction hash for this {invoice.amount} USDT invoice. Once confirmed, the payment is linked to your settlement and appears in your history.</p>
+            <form className="space-y-3" onSubmit={event => { event.preventDefault(); void verify(); }}>
+              <label className="block space-y-1 text-xs text-slate-400"><span>Transaction hash</span><input required disabled={busy} pattern="(0[xX])?[a-fA-F0-9]{64}" maxLength={66} value={hash} onChange={event => setHash(event.target.value.trim())} className={input} placeholder="Paste your TRON transaction hash" /></label>
+              <p className="text-xs text-slate-400">No wallet signature is needed. A valid payment without a memo is credited to the first account that successfully submits and claims its hash.</p>
+              <button disabled={busy || !hash.trim()} className="w-full rounded-lg bg-secondary px-4 py-3 text-sm font-bold text-on-secondary disabled:opacity-50">{busy ? "Verifying..." : "Verify payment"}</button>
+            </form>
+          </div>
+          </>}
+          {verified && <div className="flex items-center gap-2 text-secondary"><MdCheck size={24} aria-hidden="true" /><h4 className="font-bold">Payment verified</h4></div>}
+          {message && <p role="status" className={`rounded-lg border p-3 text-sm ${verified ? "border-secondary/25 bg-secondary/5 text-secondary" : "border-amber-400/25 bg-amber-400/5 text-amber-300"}`}>{message}</p>}
           <button type="button" onClick={() => setShowPayment(false)} className="w-full rounded-lg bg-secondary px-4 py-3 text-sm font-bold text-on-secondary">Done</button>
         </div>
       </>}
     </dialog>
-    {invoice && !loadError && <div className="space-y-4 rounded-lg border border-white/10 p-4">
-      <h3 className="font-bold text-slate-100">Already paid? Verify your payment</h3>
-      <p className="text-sm text-slate-400">Paste the TRON transaction hash for this {invoice.amount} USDT invoice. Once confirmed, the payment is linked to your settlement and appears in your history.</p>
-      <form className="space-y-3" onSubmit={event => { event.preventDefault(); void verify(); }}>
-        <label className="block space-y-1 text-xs text-slate-400"><span>Transaction hash</span><input required disabled={busy} pattern="(0[xX])?[a-fA-F0-9]{64}" maxLength={66} value={hash} onChange={event => setHash(event.target.value.trim())} className={input} placeholder="Paste your TRON transaction hash" /></label>
-        <p className="text-xs text-slate-400">No wallet signature is needed. A valid payment without a memo is credited to the first account that successfully submits and claims its hash.</p>
-        <button disabled={busy || !hash.trim()} className="rounded-lg bg-secondary px-4 py-2 text-sm font-bold text-on-secondary disabled:opacity-50">{busy ? "Verifying..." : "Verify payment"}</button>
-      </form>
-    </div>}
-    {required && !invoice && <p className="text-sm text-amber-300">Your settlement needs review. Please contact support before sending payment.</p>}
-    {message && <p role="status" className="text-sm text-slate-300">{message}</p>}
+    {required && !summary?.settlement && <p className="text-sm text-amber-300">Your settlement needs review. Please contact support before sending payment.</p>}
   </section>;
 }
