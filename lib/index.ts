@@ -112,6 +112,8 @@ export interface RegisterData {
   sponsored?: boolean;
 }
 
+export type UserStatus = "pending" | "active" | "suspended";
+
 export type UserRole = "CopyTrader" | "ProTrader";
 
 export interface User {
@@ -123,7 +125,7 @@ export interface User {
   role?: UserRole;
   traderID?: string;
   hasOnboarded?: boolean;
-  status?: "active" | "suspended" | "waitlist" | "live";
+  status?: UserStatus;
 }
 
 export interface AuthResponse {
@@ -189,7 +191,7 @@ export interface UserManagementUser extends User {
   uid?: string;
   name?: string;
   initials?: string;
-  status?: "active" | "suspended" | "waitlist" | "live";
+  status?: UserStatus;
   trades?: string;
   lastActive?: string;
   location?: string;

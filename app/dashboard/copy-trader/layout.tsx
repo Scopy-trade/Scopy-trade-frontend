@@ -6,7 +6,6 @@ import CopyTraderSidebar from "@/components/copy-trader/CopyTraderSidebar";
 import CopyTraderHeader from "@/components/copy-trader/CopyTraderHeader";
 import ExchangeSettingsModal from "@/components/copy-trader/exchange/ExchangeSettingsModal";
 import TraderAccountActions from "@/components/dashboard/TraderAccountActions";
-import TradingPauseNotice from "@/components/trades/TradingPauseNotice";
 import SettlementDueNotice from "@/components/copy-trader/SettlementDueNotice";
 
 function CopyTraderDashboardShell({
@@ -93,7 +92,7 @@ function CopyTraderDashboardShell({
           ${getMainMargin()}
         `}
       >
-        <div className="min-h-full flex flex-col"><div className="hidden md:flex justify-end px-4 py-3 md:px-8"><TraderAccountActions scope="copy" /></div><div className="px-4 pt-4 md:px-8"><TradingPauseNotice /><SettlementDueNotice /></div>{children}</div>
+        <div className="min-h-full flex flex-col"><div className="hidden md:flex justify-end px-4 py-3 md:px-8"><TraderAccountActions scope="copy" /></div><div className="px-4 pt-4 md:px-8"><SettlementDueNotice /></div>{children}</div>
       </main>
 
       <ExchangeSettingsModal

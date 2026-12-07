@@ -1,6 +1,7 @@
+import type { UserStatus } from "@/lib";
 import { userApi } from "./client";
 
-export type Person = { _id: string; firstName: string; lastName: string; traderID: string; profilePhoto?: { url?: string }; status?: string };
+export type Person = { _id: string; firstName: string; lastName: string; traderID: string; profilePhoto?: { url?: string }; status?: UserStatus };
 export type Rank = { level: number; name: string; copiers: number; trades: number; winRate: number; maxDrawdown: number; bonus: number };
 export type TraderProfile = Person & {
   createdAt: string; rank: Rank; highestLevel: number; nextRank: Rank | null;

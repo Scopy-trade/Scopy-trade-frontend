@@ -3,7 +3,7 @@ import axios, {
   AxiosInstance,
   InternalAxiosRequestConfig,
 } from "axios";
-import { Admin, AuthResponse, LoginCredentials, RegisterData, User } from "..";
+import { Admin, AuthResponse, LoginCredentials, RegisterData, User, UserStatus } from "..";
 import { exchangeService } from "./exchanges";
 
 const API_BASE_URL = "/api";
@@ -173,10 +173,14 @@ class AuthAPI {
     }
   }
 
-  async verifySignup(email: string, otp: string): Promise<"active" | "waitlist"> {
+  async verifySignup(email: string, otp: string): Promise<UserStatus> {
     try {
-      const { data: body } = await api.post<{ data?: { status?: "active" | "waitlist" } }>("/auth/verify-signup", { email, otp });
-      return body.data?.status === "active" ? "active" : "waitlist";
+      const { data: body } = await api.post<{ data?: { status?: UserStatus } }>("/auth/verify-signup", { email, otp });
+      const status = body.data?.status;
+      if (status !== "active" && status !== "pending" && status !== "suspended") {
+        throw new Error("Unexpected account status. Please try signing in again.");
+      }
+      return status;
     } catch (error) {
       throw new Error(extractErrorMessage(error, "Email verification failed"));
     }
@@ -230,7 +234,7 @@ class AuthAPI {
             throw new Error(data.message || "Verify your email before signing in.");
           }
           throw new Error(
-            "Your account has been suspended. Please contact support.",
+            data?.message || "Your account is currently unavailable. Please contact support.",
           );
         }
         if (error.response?.status === 401) {

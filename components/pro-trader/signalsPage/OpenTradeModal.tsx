@@ -1,6 +1,5 @@
 "use client";
 
-import { useTradingAvailability } from "@/lib/hooks/useTradingAvailability";
 import { FormEvent, useEffect, useState } from "react";
 import { ExchangeBalance } from "@/lib";
 import { tradeService } from "@/lib/api/trades";
@@ -27,7 +26,6 @@ function exchangeSymbol(pair: string, exchange?: string) {
 }
 
 export default function OpenTradeModal({ isOpen, onClose, onTradeOpened }: { isOpen: boolean; onClose: () => void; onTradeOpened: () => void }) {
-  const { tradingPaused } = useTradingAvailability();
   const [form, setForm] = useState({ pair: "", entry: "", tp: "", sl: "", direction: "buy" as "buy" | "sell", notes: "", exchangeConnectionId: "", balance: "" });
   const [balances, setBalances] = useState<ExchangeBalance[]>([]);
   const [loading, setLoading] = useState(false);
@@ -97,7 +95,7 @@ export default function OpenTradeModal({ isOpen, onClose, onTradeOpened }: { isO
           <div className="grid grid-cols-2 gap-4"><div><label className="block text-sm text-slate-400 mb-2">Take profit</label><input required type="number" min="0" step="any" value={form.tp} onChange={(e) => setForm({ ...form, tp: e.target.value })} className={inputClass} /></div><div><label className="block text-sm text-slate-400 mb-2">Stop loss</label><input required type="number" min="0" step="any" value={form.sl} onChange={(e) => setForm({ ...form, sl: e.target.value })} className={inputClass} /></div></div>
           <div><label className="block text-sm text-slate-400 mb-2">Balance used for 2% risk sizing (USDT)</label><input required type="number" min="0" step="any" value={form.balance} onChange={(e) => setForm({ ...form, balance: e.target.value })} className={inputClass} /></div>
           <div><label className="block text-sm text-slate-400 mb-2">Notes (optional)</label><textarea rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} className={inputClass} /></div>
-          <div className="flex gap-3 pt-2"><button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-lg border border-white/10">Cancel</button><button disabled={tradingPaused || loading || !balances.length} className="flex-1 py-2.5 rounded-lg bg-secondary text-on-secondary font-bold disabled:opacity-45">{loading ? "Opening trade..." : "Open trade"}</button></div>
+          <div className="flex gap-3 pt-2"><button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-lg border border-white/10">Cancel</button><button disabled={loading || !balances.length} className="flex-1 py-2.5 rounded-lg bg-secondary text-on-secondary font-bold disabled:opacity-45">{loading ? "Opening trade..." : "Open trade"}</button></div>
         </form>
       </div>
     </div>
