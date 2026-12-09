@@ -287,17 +287,15 @@ class AuthAPI {
 
     const normalizedRole = user.role.trim();
 
-    if (normalizedRole === "ProTrader") {
-      return "/dashboard/pro-trader";
-    }
-
-    if (normalizedRole === "CopyTrader" || normalizedRole === "Copy Trader") {
+    if (normalizedRole === "ProTrader" || normalizedRole === "CopyTrader" || normalizedRole === "Copy Trader") {
       try {
         const res = await exchangeService.getUserExchangeConnections();
         const connections = res.connections ?? [];
 
         if (connections.length > 0) {
-          return "/dashboard/copy-trader";
+          return normalizedRole === "ProTrader"
+            ? "/dashboard/pro-trader"
+            : "/dashboard/copy-trader";
         }
       } catch {
         // Ignore error and proceed to onboarding

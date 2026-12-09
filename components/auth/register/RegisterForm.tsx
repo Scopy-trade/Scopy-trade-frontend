@@ -121,15 +121,7 @@ export default function RegisterForm() {
         role,
         sponsored: role === "CopyTrader" ? sponsored : undefined,
       });
-      // Registration does not issue session cookies; sign in before connecting an exchange.
-      try {
-        await authAPI.login({ email, password });
-      } catch {
-        setError("Your account was created, but automatic sign-in failed. Please sign in to connect your exchange.");
-        setIsLoading(false);
-        return;
-      }
-      window.location.replace("/onboarding");
+      window.location.replace(`/verify-email?email=${encodeURIComponent(email)}`);
     } catch (err: unknown) {
       let msg = "Registration failed. Please try again.";
       if (
