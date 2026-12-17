@@ -178,3 +178,80 @@ export const adminUserService = {
     return adminApi.get<DashboardStatsResponse>("/dashboard/stats");
   },
 };
+
+export interface AdminExchangeConnection {
+  connectionId: string;
+  userId: string;
+  traderName: string | null;
+  traderEmail: string | null;
+  exchange: "bybit" | "okx" | "bitget";
+  label: string;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface AdminExchangesResponse {
+  success: boolean;
+  message: string;
+  exchanges: AdminExchangeConnection[];
+  page: number;
+  limit: number;
+  total: number;
+  pages: number;
+}
+
+export interface BybitNonUsdtCollateralCoin {
+  coin: string;
+  equity: string;
+  collateralSwitch: boolean;
+}
+
+export interface BybitAccountConfiguration {
+  exchange: "bybit";
+  symbol: string;
+  positionMode: "one_way" | "hedge" | "unknown";
+  positionIndices: number[];
+  marginMode: "isolated" | "cross" | "portfolio" | "unknown";
+  rawMarginMode: string | null;
+  unifiedMarginStatus: number | null;
+  nonUsdtCollateralCoins: BybitNonUsdtCollateralCoin[];
+  checks: {
+    oneWayMode: boolean | null;
+    isolatedMargin: boolean | null;
+    singleUsdtCollateral: boolean | null;
+  };
+  missingRequirements: string[];
+}
+
+export interface BybitDiagnosticsResponse {
+  success: boolean;
+  connectionId: string;
+  userId: string;
+  exchange: "bybit";
+  pair: string;
+  compatible: boolean;
+  errorCode: string | null;
+  message: string;
+  accountConfiguration: BybitAccountConfiguration | null;
+}
+
+export const adminExchangeService = {
+  list(params?: {
+    exchange?: "bybit" | "okx" | "bitget";
+    userId?: string;
+    isActive?: boolean;
+    page?: number;
+    limit?: number;
+  }) {
+    return adminApi.get<AdminExchangesResponse>("/dashboard/exchanges", {
+      params: { exchange: "bybit", ...params },
+    });
+  },
+
+  getBybitDiagnostics(connectionId: string, pair = "SUIUSDT") {
+    return adminApi.get<BybitDiagnosticsResponse>(
+      `/dashboard/exchanges/${encodeURIComponent(connectionId)}/bybit-diagnostics`,
+      { params: { pair } },
+    );
+  },
+};
