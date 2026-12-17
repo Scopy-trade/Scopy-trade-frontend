@@ -16,6 +16,11 @@ const navItems = [
   { label: "Active Trades", href: "/admin/dashboard/active-trades", icon: "show_chart" },
   { label: "Trade History", href: "/admin/dashboard/trade-history", icon: "history" },
   { label: "Audit Logs", href: "/admin/dashboard/logs", icon: "receipt_long" },
+  {
+    label: "Bybit Diagnostics",
+    href: "/admin/dashboard/bybit-diagnostics",
+    icon: "troubleshoot",
+  },
   { label: "Earnings", href: "/admin/dashboard/earnings", icon: "monitoring" },
   {
     label: "Withdrawals",
