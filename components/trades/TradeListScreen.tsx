@@ -9,20 +9,20 @@ import { useSettlementSummary } from "@/lib/hooks/useSettlementSummary";
 import Link from "next/link";
 import TradeDetailsModal from "@/components/pro-trader/signalsPage/TradeDetailsModal";
 import TradeHistoryDetailsModal from "@/components/trades/TradeHistoryDetailsModal";
+import { TRADE_PAIRS } from "@/lib/trading-pairs";
 
 type Scope = "pro" | "copy" | "admin";
 type Mode = "active" | "history";
 
-const TRADE_PAIRS = [
-  "BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT", "DOGEUSDT",
-  "BNBUSDT", "LINKUSDT", "SUIUSDT", "AVAXUSDT", "ADAUSDT",
-] as const;
-
 const controlClass = "min-h-10 rounded-lg border border-white/10 bg-[#0b1326] px-3 text-xs text-slate-200 outline-none transition-colors focus:border-secondary/60";
 
-function ownerName(owner: TradeOwner | string | undefined): string {
+function ownerName(owner: TradeOwner | string | undefined, admin = false): string {
   if (!owner || typeof owner === "string") return "—";
-  return [owner.firstName, owner.lastName].filter(Boolean).join(" ") || owner.traderID || "Trader";
+  if (admin) {
+    const account = owner as TradeOwner & { firstName?: string; lastName?: string; traderID?: string };
+    return [account.firstName, account.lastName].filter(Boolean).join(" ") || account.username || account.traderID || "Trader";
+  }
+  return owner.username || "Trader";
 }
 
 function sourceOwner(trade: ActiveProTrade): TradeOwner | string | undefined {
@@ -214,7 +214,7 @@ export default function TradeListScreen({
                 </tr></thead>
                 <tbody>{trades.map((trade) => (
                   <tr key={trade._id} tabIndex={0} onClick={() => setSelected(trade)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelected(trade); } }} className="cursor-pointer border-t border-white/5 text-sm transition-colors hover:bg-white/5 focus:bg-white/5 focus:outline-none">
-                    <td className="p-4"><p className="font-bold text-slate-100">{trade.pair.replace("USDT", "/USDT")}</p><p className="mt-1 text-xs text-slate-500">{scope === "admin" ? ownerName(trade.userId) : trade.tradeOrigin === "copy" ? `From ${ownerName(sourceOwner(trade))}` : exchangeName(trade)}</p></td>
+                    <td className="p-4"><p className="font-bold text-slate-100">{trade.pair.replace("USDT", "/USDT")}</p><p className="mt-1 text-xs text-slate-500">{scope === "admin" ? ownerName(trade.userId, true) : trade.tradeOrigin === "copy" ? `From ${ownerName(sourceOwner(trade))}` : exchangeName(trade)}</p></td>
                     <td className="p-4 font-mono text-xs text-slate-400">{trade.tradeId || `…${trade._id.slice(-8).toUpperCase()}`}</td>
                     <td className="p-4"><span className="rounded bg-white/5 px-2 py-1 text-[10px] font-bold uppercase text-slate-300">{trade.tradeOrigin === "pro" ? "Pro trade" : "Copied"}</span></td>
                     <td className={`p-4 font-bold uppercase ${trade.direction === "buy" ? "text-secondary" : "text-tertiary"}`}>{trade.direction}</td>

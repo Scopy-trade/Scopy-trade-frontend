@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MdSettings, MdShowChart, MdSensors, MdLogout, MdAccountBalanceWallet } from "react-icons/md";
+import { MdSettings, MdShowChart, MdSensors, MdLogout, MdAccountBalanceWallet, MdPerson } from "react-icons/md";
 
 import { GoSidebarCollapse, GoSidebarExpand } from "react-icons/go";
 
@@ -44,6 +44,11 @@ const navItems = [
     name: "Settlements",
     icon: MdAccountBalanceWallet,
     href: "/dashboard/copy-trader/settlements",
+  },
+  {
+    name: "Your profile",
+    icon: MdPerson,
+    href: "/dashboard/copy-trader/profile",
   },
 ];
 

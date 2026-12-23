@@ -5,14 +5,7 @@ import { MdContentCopy, MdPeople, MdTrendingUp } from "react-icons/md";
 
 function traderName(trade: ActiveProTrade) {
   const owner = typeof trade.userId === "string" ? undefined : trade.userId;
-  const name = [owner?.firstName, owner?.lastName]
-    .filter(Boolean)
-    .join(" ");
-  return name || owner?.traderID || "Pro Trader";
-}
-
-function traderId(trade: ActiveProTrade) {
-  return typeof trade.userId === "string" ? undefined : trade.userId?.traderID;
+  return owner?.username || "Pro trader";
 }
 
 function TradeCard({
@@ -37,7 +30,7 @@ function TradeCard({
           <div className="min-w-0">
             <p className="font-bold text-slate-100 truncate">{traderName(trade)}</p>
             <p className="text-[10px] text-slate-500 uppercase tracking-wider">
-              {traderId(trade) || "Verified pro"}
+              Verified pro
             </p>
           </div>
         </div>

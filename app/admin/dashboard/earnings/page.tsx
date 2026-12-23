@@ -2,13 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AdminEarning, adminTradeService } from "@/lib/api/admin";
+import { TRADE_PAIRS } from "@/lib/trading-pairs";
 
 type Category = "actual" | "prospective";
 
-const TRADE_PAIRS = [
-  "BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT", "DOGEUSDT",
-  "BNBUSDT", "LINKUSDT", "SUIUSDT", "AVAXUSDT", "ADAUSDT",
-] as const;
 const inputClass = "min-h-10 rounded-lg border border-white/10 bg-[#0b1326] px-3 text-xs text-slate-200 outline-none focus:border-[#4edea3]/60";
 
 function personName(person: AdminEarning["userId"]): string {

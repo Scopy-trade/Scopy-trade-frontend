@@ -7,8 +7,14 @@ import BrandingPanel from "@/components/auth/register/BrandingPanel";
 import { ExchangeSettings } from "@/components/onboarding/ExchangeSettings";
 import { exchangeService } from "@/lib/api/exchanges";
 import { authAPI } from "@/lib/api/client";
+import { AuthProvider } from "@/components/auth/AuthContext";
+import UsernameReminder from "@/components/dashboard/UsernameReminder";
 
 export default function OnboardingPage() {
+  return <AuthProvider><Onboarding /></AuthProvider>;
+}
+
+function Onboarding() {
   const router = useRouter();
   const [connectionCount, setConnectionCount] = useState(0);
   const [isConnecting, setIsConnecting] = useState(false);
@@ -83,6 +89,7 @@ export default function OnboardingPage() {
         {/* Right – exchange settings */}
         <div className="min-h-screen w-full lg:w-2/3 flex flex-col bg-background text-on-background">
           <main className="mt-20 grow px-8 py-12 max-w-7xl mx-auto w-full">
+            <UsernameReminder />
             {/* Header with connection status */}
             <header className="mb-8">
               <div className="flex items-center justify-between mb-2">

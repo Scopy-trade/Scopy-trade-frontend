@@ -88,6 +88,7 @@ export default function RegisterForm() {
   const [email, setEmail] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+  const [username, setUsername] = useState("");
   const [role, setRole] = useState<UserRole>("CopyTrader");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -115,6 +116,7 @@ export default function RegisterForm() {
       await authAPI.register({
         firstName,
         lastName,
+        username: username.trim(),
         email,
         password,
         confirmPassword,
@@ -209,6 +211,19 @@ export default function RegisterForm() {
                   </div>
                 </div>
               ))}
+            </div>
+
+            <div>
+              <label htmlFor="username" className="mb-1.5 block text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">
+                Username
+              </label>
+              <div className="relative">
+                <RiUserLine className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-on-surface-variant/50" />
+                <input id="username" name="username" autoComplete="username" autoCapitalize="none" spellCheck={false}
+                  required minLength={3} maxLength={30} pattern="[A-Za-z0-9_]{3,30}" aria-describedby="signup-username-help"
+                  value={username} onChange={(event) => setUsername(event.target.value)} disabled={isLoading} className={inputClass} />
+              </div>
+              <p id="signup-username-help" className="mt-1.5 text-xs text-on-surface-variant">Other traders see this name. Use 3 to 30 letters, numbers, or underscores.</p>
             </div>
 
             {/* Email */}

@@ -5,6 +5,7 @@ import DashboardSidebar from "@/components/pro-trader/DashboardSidebar";
 import { useCallback, useEffect, useState } from "react";
 import { AuthProvider } from "@/components/auth/AuthContext";
 import TraderAccountActions from "@/components/dashboard/TraderAccountActions";
+import UsernameReminder from "@/components/dashboard/UsernameReminder";
 import ExchangeSettingsModal from "@/components/copy-trader/exchange/ExchangeSettingsModal";
 
 function ProTraderDashboardShell({
@@ -93,7 +94,7 @@ function ProTraderDashboardShell({
           ${getMainMargin()}
         `}
       >
-        <div className="p-4 md:p-8"><div className="hidden md:flex justify-end px-4 py-3 md:px-8"><TraderAccountActions scope="pro" /></div>{children}</div>
+        <div className="p-4 md:p-8"><div className="hidden md:flex justify-end px-4 py-3 md:px-8"><TraderAccountActions scope="pro" /></div><UsernameReminder />{children}</div>
       </main>
       <ExchangeSettingsModal
         isOpen={isExchangeModalOpen}

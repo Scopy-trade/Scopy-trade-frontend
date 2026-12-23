@@ -4,20 +4,10 @@ import { FormEvent, useEffect, useState } from "react";
 import { ExchangeBalance } from "@/lib";
 import { tradeService } from "@/lib/api/trades";
 import { MdClose } from "react-icons/md";
+import { TRADE_PAIRS } from "@/lib/trading-pairs";
 
 
-const SUPPORTED_TRADE_PAIRS = [
-  { value: "BTCUSDT", label: "BTC / USDT" },
-  { value: "ETHUSDT", label: "ETH / USDT" },
-  { value: "SOLUSDT", label: "SOL / USDT" },
-  { value: "XRPUSDT", label: "XRP / USDT" },
-  { value: "DOGEUSDT", label: "DOGE / USDT" },
-  { value: "BNBUSDT", label: "BNB / USDT" },
-  { value: "LINKUSDT", label: "LINK / USDT" },
-  { value: "SUIUSDT", label: "SUI / USDT" },
-  { value: "AVAXUSDT", label: "AVAX / USDT" },
-  { value: "ADAUSDT", label: "ADA / USDT" },
-] as const;
+const SUPPORTED_TRADE_PAIRS = TRADE_PAIRS.map(value => ({ value, label: `${value.slice(0, -4)} / USDT` }));
 
 function exchangeSymbol(pair: string, exchange?: string) {
   return exchange?.toLowerCase() === "okx"

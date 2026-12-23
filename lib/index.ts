@@ -1,9 +1,7 @@
 export interface TradeOwner {
   _id: string;
-  firstName?: string;
-  lastName?: string;
-  traderID?: string;
-  profilePhoto?: string;
+  username?: string | null;
+  profilePhoto?: { url?: string };
 }
 
 export interface ActiveProTrade {
@@ -104,6 +102,7 @@ export interface LoginCredentials {
 export interface RegisterData {
   firstName: string;
   lastName: string;
+  username: string;
   email: string;
   password: string;
   confirmPassword: string;
@@ -122,6 +121,7 @@ export interface User {
   email: string;
   firstName?: string;
   lastName?: string;
+  username?: string | null;
   role?: UserRole;
   traderID?: string;
   hasOnboarded?: boolean;

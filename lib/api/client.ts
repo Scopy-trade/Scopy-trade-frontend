@@ -160,6 +160,7 @@ class AuthAPI {
         email: data.email,
         firstName: data.firstName,
         lastName: data.lastName,
+        username: data.username,
         role: data.role,
         hasOnboarded: false,
       };
@@ -268,6 +269,14 @@ class AuthAPI {
       }
 
       throw new Error(extractErrorMessage(error, "Failed to fetch user"));
+    }
+  }
+
+  async updateProfile(updates: Partial<Pick<RegisterData, "username" | "firstName" | "lastName">>): Promise<void> {
+    try {
+      await api.patch("/auth/me", updates);
+    } catch (error) {
+      throw new Error(extractErrorMessage(error, "Could not update your profile."));
     }
   }
 
