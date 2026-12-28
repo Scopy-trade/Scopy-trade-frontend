@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useState } from "react";
 import { adminAuditLogService, type AuditPerson, type AuditLogsResponse } from "@/lib/api/admin";
+import { periodOptions, periodRange, type DashboardPeriod } from "@/lib/date-period";
 
 const inputClass = "w-full rounded-xl border border-white/10 bg-[#0b1326] px-3 py-2.5 text-xs text-[#dae2fd] focus:outline-none focus:ring-1 focus:ring-[#4edea3]";
 const buttonClass = "rounded-xl border border-white/10 bg-[#171f33] px-4 py-2.5 text-xs font-bold text-[#dae2fd] hover:bg-[#222a3d] disabled:cursor-not-allowed disabled:opacity-40";
@@ -18,7 +19,8 @@ function csvCell(value: unknown) {
 }
 
 export default function LogsPage() {
-  const [filters, setFilters] = useState({ search: "", action: "", dateFrom: "", dateTo: "", page: 1, limit: 20 });
+  const [filters, setFilters] = useState(() => ({ search: "", action: "", ...periodRange("today"), page: 1, limit: 20 }));
+  const [period, setPeriod] = useState<DashboardPeriod>("today");
   const [data, setData] = useState<AuditLogsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -65,7 +67,7 @@ export default function LogsPage() {
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  const hasFilters = Boolean(filters.search || filters.action || filters.dateFrom || filters.dateTo);
+  const hasFilters = Boolean(filters.search || filters.action || filters.dateFrom || filters.dateTo || period !== "today");
   const unavailable = loading || Boolean(error) || invalidDates;
 
   return (
@@ -78,10 +80,10 @@ export default function LogsPage() {
         <div className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-5">
           <label className="space-y-2 text-xs text-[#8f9098] xl:col-span-2"><span>Search</span><input type="search" className={inputClass} placeholder="Action, record / user / target ID, IP or user agent" maxLength={200} value={filters.search} onChange={(event) => changeFilter("search", event.target.value)} /></label>
           <label className="space-y-2 text-xs text-[#8f9098]"><span>Action</span><select className={inputClass} value={filters.action} onChange={(event) => changeFilter("action", event.target.value)}><option value="">All actions</option>{data?.actions.map((action) => <option key={action} value={action}>{action}</option>)}</select></label>
-          <label className="space-y-2 text-xs text-[#8f9098]"><span>From date (UTC)</span><input type="date" className={inputClass} value={filters.dateFrom} max={filters.dateTo || undefined} onChange={(event) => changeFilter("dateFrom", event.target.value)} /></label>
-          <label className="space-y-2 text-xs text-[#8f9098]"><span>To date (UTC)</span><input type="date" className={inputClass} value={filters.dateTo} min={filters.dateFrom || undefined} onChange={(event) => changeFilter("dateTo", event.target.value)} /></label>
+          <label className="space-y-2 text-xs text-[#8f9098]"><span>Period</span><select className={inputClass} value={period} onChange={event => { const value = event.target.value as DashboardPeriod; setPeriod(value); const range = periodRange(value); setFilters(current => ({ ...current, ...range, page: 1 })); }}><option value="today">Today</option>{periodOptions.filter(option => option.value !== "today").map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+          {period === "custom" && <><label className="space-y-2 text-xs text-[#8f9098]"><span>From date (UTC)</span><input type="date" className={inputClass} value={filters.dateFrom} max={filters.dateTo || undefined} onChange={(event) => changeFilter("dateFrom", event.target.value)} /></label><label className="space-y-2 text-xs text-[#8f9098]"><span>To date (UTC)</span><input type="date" className={inputClass} value={filters.dateTo} min={filters.dateFrom || undefined} onChange={(event) => changeFilter("dateTo", event.target.value)} /></label></>}
         </div>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[#8f9098]"><p>Dates filter UTC days. Entry times use your local timezone.</p><button type="button" disabled={!hasFilters} className="font-bold text-[#4edea3] disabled:opacity-40" onClick={() => { setLoading(true); setFilters((current) => ({ ...current, search: "", action: "", dateFrom: "", dateTo: "", page: 1 })); }}>Clear filters</button></div>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[#8f9098]"><p>Dates filter UTC days. Entry times use your local timezone.</p><button type="button" disabled={!hasFilters} className="font-bold text-[#4edea3] disabled:opacity-40" onClick={() => { setLoading(true); setPeriod("today"); setFilters((current) => ({ ...current, search: "", action: "", ...periodRange("today"), page: 1 })); }}>Reset filters</button></div>
       </section>
       <section aria-label="Audit log records" aria-busy={loading && !invalidDates} className="overflow-hidden rounded-2xl border border-white/5 bg-[#131b2e]">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/5 px-5 py-4"><p className="text-sm font-bold text-[#dae2fd]">Recorded activity {data && !unavailable && <span className="ml-2 text-xs font-normal text-[#8f9098]">{data.total.toLocaleString()} matching records</span>}</p><p className="text-xs text-[#8f9098]">{updatedAt ? `Last refreshed ${updatedAt.toLocaleTimeString()}` : "Awaiting first refresh"}</p></div>

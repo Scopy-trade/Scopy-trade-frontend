@@ -5,7 +5,7 @@ import type { GetUserResponse, UserManagementUser } from "@/lib";
 import { adminUserService } from "@/lib/api/admin";
 
 type UserStatus = NonNullable<UserManagementUser["status"]>;
-type UserRole = "ProTrader" | "CopyTrader" | "GrowthSpecialist";
+type UserRole = "ProTrader" | "CopyTrader";
 type RoleFilter = "all" | UserRole;
 type StatusFilter = "all" | UserStatus;
 
@@ -23,7 +23,6 @@ const roleFilters: Array<{ value: RoleFilter; label: string }> = [
   { value: "all", label: "All Users" },
   { value: "ProTrader", label: "Pro Trader" },
   { value: "CopyTrader", label: "Copy Trader" },
-  { value: "GrowthSpecialist", label: "Growth Specialist" },
 ];
 
 const statusStyle: Record<UserStatus, string> = {
@@ -41,7 +40,6 @@ const statusDot: Record<UserStatus, string> = {
 const roleStyle: Record<UserRole, string> = {
   ProTrader: "bg-[#00311f]/40 text-[#4edea3] border-[#4edea3]/20",
   CopyTrader: "bg-[#002371]/40 text-[#b6c4ff] border-[#b6c4ff]/20",
-  GrowthSpecialist: "bg-[#4edea3]/10 text-[#4edea3] border-[#4edea3]/20",
 };
 
 function getInitials(name: string): string {
@@ -62,7 +60,7 @@ function formatDate(value?: string | null): string {
 }
 
 function formatRole(role?: string): string {
-  return role === "ProTrader" ? "Pro Trader" : role === "GrowthSpecialist" ? "Growth Specialist" : "Copy Trader";
+  return role === "ProTrader" ? "Pro Trader" : "Copy Trader";
 }
 
 function MiniStat({
@@ -382,8 +380,7 @@ export default function UserManagementPage() {
           <table className="w-full min-w-[900px] text-left">
             <thead>
               <tr className="border-b border-white/5 bg-[#171f33]/60 text-[9px] font-bold uppercase tracking-[0.15em] text-[#8f9098]">
-                <th className="px-4 py-4 sm:px-6">User</th>
-                <th className="px-4 py-4">Custom user ID</th>
+                <th className="px-4 py-4 sm:px-6">Account</th>
                 <th className="px-4 py-4">Role</th>
                 <th className="px-4 py-4">Status</th>
                 <th className="px-4 py-4">Active trades</th>
@@ -414,12 +411,12 @@ export default function UserManagementPage() {
                         {user.initials}
                       </div>
                       <div>
+                        <p className="font-mono text-[10px] text-[#4edea3]">{user.traderID || "ID not assigned"}</p>
                         <p className="text-sm font-bold text-[#dae2fd]">{user.name}</p>
                         <p className="text-[10px] text-[#8f9098]">{user.email}</p>
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-4 font-mono text-xs text-[#c5c6ce]">{user.traderID || "—"}</td>
                   <td className="px-4 py-4">
                     <span className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold ${roleStyle[user.role]}`}>
                       {formatRole(user.role)}

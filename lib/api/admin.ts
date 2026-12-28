@@ -61,6 +61,8 @@ export interface AdminTradeFilters {
   tradeOrigin?: "pro" | "copy" | "";
   result?: "profit" | "loss" | "breakeven" | "";
   search?: string;
+  dateFrom?: string;
+  dateTo?: string;
 }
 
 export interface AdminEarning {

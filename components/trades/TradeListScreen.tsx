@@ -10,6 +10,7 @@ import Link from "next/link";
 import TradeDetailsModal from "@/components/pro-trader/signalsPage/TradeDetailsModal";
 import TradeHistoryDetailsModal from "@/components/trades/TradeHistoryDetailsModal";
 import { TRADE_PAIRS } from "@/lib/trading-pairs";
+import { periodOptions, periodRange, type DashboardPeriod } from "@/lib/date-period";
 
 type Scope = "pro" | "copy" | "admin";
 type Mode = "active" | "history";
@@ -62,6 +63,10 @@ export default function TradeListScreen({
   const [direction, setDirection] = useState<"" | "buy" | "sell">("");
   const [tradeOrigin, setTradeOrigin] = useState<"" | "pro" | "copy">("");
   const [result, setResult] = useState<"" | "profit" | "loss" | "breakeven">("");
+  const [period, setPeriod] = useState<DashboardPeriod>("today");
+  const [customFrom, setCustomFrom] = useState("");
+  const [customTo, setCustomTo] = useState("");
+  const range = useMemo(() => periodRange(period, customFrom, customTo), [period, customFrom, customTo]);
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {
@@ -82,6 +87,7 @@ export default function TradeListScreen({
         tradeOrigin,
         result: mode === "history" ? result : "",
         search,
+        ...(mode === "history" ? range : {}),
       });
       setTrades(response.trades);
       setPagination({ total: response.pagination.total, pages: Math.max(response.pagination.pages, 1) });
@@ -93,7 +99,7 @@ export default function TradeListScreen({
       : await tradeService.getUserTrades(mode, page);
     setTrades(response.trades);
     return response;
-  }, [direction, mode, page, pair, result, scope, search, status, tradeOrigin]);
+  }, [direction, mode, page, pair, range, result, scope, search, status, tradeOrigin]);
 
   useEffect(() => {
     let cancelled = false;
@@ -167,8 +173,11 @@ export default function TradeListScreen({
     setDirection("");
     setTradeOrigin("");
     setResult("");
+    setPeriod("today");
+    setCustomFrom("");
+    setCustomTo("");
   };
-  const hasFilters = Boolean(searchInput || pair || status || direction || tradeOrigin || result);
+  const hasFilters = Boolean(searchInput || pair || status || direction || tradeOrigin || result || period !== "today" || customFrom || customTo);
 
   return (
     <div className="mx-auto w-full max-w-[1500px] space-y-6 px-2 py-4 md:px-6">
@@ -199,7 +208,7 @@ export default function TradeListScreen({
             <select aria-label="Trade type" className={controlClass} value={tradeOrigin} onChange={(event) => { setTradeOrigin(event.target.value as "" | "pro" | "copy"); setPage(1); }}><option value="">All trade types</option><option value="pro">Pro trader trade</option><option value="copy">Copied trade</option></select>
             {mode === "history" ? <select aria-label="Trade result" className={controlClass} value={result} onChange={(event) => { setResult(event.target.value as "" | "profit" | "loss" | "breakeven"); setPage(1); }}><option value="">All results</option><option value="profit">Profit</option><option value="loss">Loss</option><option value="breakeven">Breakeven</option></select> : <button type="button" disabled={!hasFilters} onClick={resetFilters} className="min-h-10 rounded-lg border border-white/10 px-3 text-xs font-bold text-slate-400 transition-colors hover:text-slate-100 disabled:cursor-not-allowed disabled:opacity-40">Clear filters</button>}
           </div>
-          {mode === "history" && <div className="mt-3 flex justify-end"><button type="button" disabled={!hasFilters} onClick={resetFilters} className="text-xs font-bold text-slate-400 transition-colors hover:text-slate-100 disabled:cursor-not-allowed disabled:opacity-40">Clear filters</button></div>}
+          {mode === "history" && <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><div className="flex flex-wrap gap-2"><select aria-label="Trade period" className={controlClass} value={period} onChange={event => { setPeriod(event.target.value as DashboardPeriod); setPage(1); }}>{periodOptions.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select>{period === "custom" && <><input aria-label="From date" type="date" className={controlClass} value={customFrom} onChange={event => { setCustomFrom(event.target.value); setPage(1); }} /><input aria-label="To date" type="date" className={controlClass} value={customTo} onChange={event => { setCustomTo(event.target.value); setPage(1); }} /></>}</div><button type="button" disabled={!hasFilters} onClick={resetFilters} className="text-xs font-bold text-slate-400 transition-colors hover:text-slate-100 disabled:cursor-not-allowed disabled:opacity-40">Clear filters</button></div>}
         </section>
       )}
 
@@ -210,12 +219,12 @@ export default function TradeListScreen({
           : <div className="overflow-x-auto">
               <table className="w-full min-w-[1080px] text-left">
                 <thead className="bg-surface-container-high text-[10px] uppercase tracking-widest text-slate-500"><tr>
-                  <th className="p-4">Pair / owner</th><th className="p-4">Trade ID</th><th className="p-4">Type</th><th className="p-4">Side</th><th className="p-4">Entry / exit</th>{mode === "active" && <th className="p-4">Market price</th>}<th className="p-4">TP / SL</th><th className="p-4">{mode === "active" ? "Status" : "Result / P&L"}</th>{scope !== "copy" && <th className="p-4">Copied</th>}<th className="p-4">{mode === "active" ? "Opened" : "Closed"}</th>
+                  <th className="p-4">Trade ID</th><th className="p-4">Pair / owner</th><th className="p-4">Type</th><th className="p-4">Side</th><th className="p-4">Entry / exit</th>{mode === "active" && <th className="p-4">Market price</th>}<th className="p-4">TP / SL</th><th className="p-4">{mode === "active" ? "Status" : "Result / P&L"}</th>{scope !== "copy" && <th className="p-4">Copied</th>}<th className="p-4">{mode === "active" ? "Opened" : "Closed"}</th>
                 </tr></thead>
                 <tbody>{trades.map((trade) => (
                   <tr key={trade._id} tabIndex={0} onClick={() => setSelected(trade)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelected(trade); } }} className="cursor-pointer border-t border-white/5 text-sm transition-colors hover:bg-white/5 focus:bg-white/5 focus:outline-none">
-                    <td className="p-4"><p className="font-bold text-slate-100">{trade.pair.replace("USDT", "/USDT")}</p><p className="mt-1 text-xs text-slate-500">{scope === "admin" ? ownerName(trade.userId, true) : trade.tradeOrigin === "copy" ? `From ${ownerName(sourceOwner(trade))}` : exchangeName(trade)}</p></td>
                     <td className="p-4 font-mono text-xs text-slate-400">{trade.tradeId || `…${trade._id.slice(-8).toUpperCase()}`}</td>
+                    <td className="p-4"><p className="font-bold text-slate-100">{trade.pair.replace("USDT", "/USDT")}</p><p className="mt-1 text-xs text-slate-500">{scope === "admin" ? ownerName(trade.userId, true) : trade.tradeOrigin === "copy" ? `From ${ownerName(sourceOwner(trade))}` : exchangeName(trade)}</p></td>
                     <td className="p-4"><span className="rounded bg-white/5 px-2 py-1 text-[10px] font-bold uppercase text-slate-300">{trade.tradeOrigin === "pro" ? "Pro trade" : "Copied"}</span></td>
                     <td className={`p-4 font-bold uppercase ${trade.direction === "buy" ? "text-secondary" : "text-tertiary"}`}>{trade.direction}</td>
                     <td className="p-4 font-mono text-xs">{trade.entryFillPrice || trade.entryPrice}{mode === "history" && <> <span className="text-slate-600">→</span> {trade.exitPrice || "—"}</>}</td>

@@ -6,7 +6,6 @@ import { useAuth } from "@/components/auth/AuthContext";
 import BrandLogo from "@/components/brand/BrandLogo";
 
 const navItems = [
-  { label: "Rank Bonuses", href: "/admin/dashboard/rank-awards", icon: "workspace_premium" },
   { label: "Overview", href: "/admin/dashboard", icon: "dashboard" },
   {
     label: "User Management",
@@ -14,15 +13,12 @@ const navItems = [
     icon: "group",
   },
   { label: "Growth Specialists", href: "/admin/dashboard/growth-specialists", icon: "campaign" },
+  { label: "Earnings", href: "/admin/dashboard/earnings", icon: "monitoring" },
+  { label: "Withdrawals", href: "/admin/dashboard/withdrawals", icon: "account_balance" },
   { label: "Active Trades", href: "/admin/dashboard/active-trades", icon: "show_chart" },
   { label: "Trade History", href: "/admin/dashboard/trade-history", icon: "history" },
+  { label: "Rank Bonuses", href: "/admin/dashboard/rank-awards", icon: "workspace_premium" },
   { label: "Audit Logs", href: "/admin/dashboard/logs", icon: "receipt_long" },
-  { label: "Earnings", href: "/admin/dashboard/earnings", icon: "monitoring" },
-  {
-    label: "Withdrawals",
-    href: "/admin/dashboard/withdrawals",
-    icon: "account_balance",
-  },
 ];
 
 interface SidebarProps {

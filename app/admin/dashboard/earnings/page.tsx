@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AdminEarning, adminTradeService } from "@/lib/api/admin";
 import { TRADE_PAIRS } from "@/lib/trading-pairs";
+import { periodOptions, periodRange, type DashboardPeriod } from "@/lib/date-period";
 
 type Category = "actual" | "prospective";
 
@@ -36,8 +37,10 @@ export default function EarningsDashboardPage() {
   const [pair, setPair] = useState("");
   const [direction, setDirection] = useState<"" | "buy" | "sell">("");
   const [feeStatus, setFeeStatus] = useState("");
-  const [dateFrom, setDateFrom] = useState("");
-  const [dateTo, setDateTo] = useState("");
+  const [period, setPeriod] = useState<DashboardPeriod>("today");
+  const [customFrom, setCustomFrom] = useState("");
+  const [customTo, setCustomTo] = useState("");
+  const { dateFrom, dateTo } = periodRange(period, customFrom, customTo);
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {
@@ -79,9 +82,9 @@ export default function EarningsDashboardPage() {
   const resetFilters = () => {
     setPage(1);
     setSearchInput(""); setSearch(""); setPair(""); setDirection("");
-    setFeeStatus(""); setDateFrom(""); setDateTo("");
+    setFeeStatus(""); setPeriod("today"); setCustomFrom(""); setCustomTo("");
   };
-  const hasFilters = Boolean(searchInput || pair || direction || feeStatus || dateFrom || dateTo);
+  const hasFilters = Boolean(searchInput || pair || direction || feeStatus || period !== "today" || customFrom || customTo);
 
   return (
     <div className="mx-auto max-w-[1500px] space-y-6 py-4">
@@ -105,8 +108,8 @@ export default function EarningsDashboardPage() {
           <select aria-label="Trading pair" className={inputClass} value={pair} onChange={(event) => { setPair(event.target.value); setPage(1); }}><option value="">All pairs</option>{TRADE_PAIRS.map((item) => <option key={item} value={item}>{item.replace("USDT", "/USDT")}</option>)}</select>
           <select aria-label="Trade direction" className={inputClass} value={direction} onChange={(event) => { setDirection(event.target.value as "" | "buy" | "sell"); setPage(1); }}><option value="">Buy & sell</option><option value="buy">Buy</option><option value="sell">Sell</option></select>
           {category === "prospective" ? <select aria-label="Collection status" className={inputClass} value={feeStatus} onChange={(event) => { setFeeStatus(event.target.value); setPage(1); }}><option value="">All collection states</option><option value="pending">Pending</option><option value="processing">Processing</option><option value="failed">Failed</option></select> : <div className="flex min-h-10 items-center rounded-lg border border-white/5 px-3 text-xs text-[#8f9098]">Collected fees only</div>}
-          <input aria-label="From date" title="From date" type="date" className={inputClass} value={dateFrom} onChange={(event) => { setDateFrom(event.target.value); setPage(1); }} />
-          <input aria-label="To date" title="To date" type="date" className={inputClass} value={dateTo} onChange={(event) => { setDateTo(event.target.value); setPage(1); }} />
+          <select aria-label="Earnings period" className={inputClass} value={period} onChange={event => { setPeriod(event.target.value as DashboardPeriod); setPage(1); }}>{periodOptions.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select>
+          {period === "custom" && <><input aria-label="From date" title="From date" type="date" className={inputClass} value={customFrom} onChange={(event) => { setCustomFrom(event.target.value); setPage(1); }} /><input aria-label="To date" title="To date" type="date" className={inputClass} value={customTo} onChange={(event) => { setCustomTo(event.target.value); setPage(1); }} /></>}
         </div>
         <div className="mt-3 flex items-center justify-between"><p className="text-xs text-[#8f9098]">{pagination.total.toLocaleString()} matching records</p><button type="button" disabled={!hasFilters} onClick={resetFilters} className="text-xs font-bold text-[#8f9098] hover:text-[#dae2fd] disabled:cursor-not-allowed disabled:opacity-40">Clear filters</button></div>
       </section>
