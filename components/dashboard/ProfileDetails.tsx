@@ -48,7 +48,7 @@ export default function ProfileDetails() {
       <div className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary/10 text-xl font-bold text-secondary">{getAccountInitials(user)}</div>
       <div>
         <h2 className="text-xl font-bold">{[user.firstName, user.lastName].filter(Boolean).join(" ") || "Account details"}</h2>
-        <p className="text-sm text-slate-400">{user.role === "ProTrader" ? "Pro trader" : "Copy trader"}</p>
+        <p className="text-sm text-slate-400">{user.role === "ProTrader" ? "Pro trader" : user.role === "GrowthSpecialist" ? "Growth Specialist" : "Copy trader"}</p>
       </div>
     </div>
     <form onSubmit={save} onChange={() => { setSaved(false); setError(""); }} className="mb-6 space-y-4 border-b border-white/10 pb-6">

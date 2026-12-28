@@ -107,13 +107,14 @@ export interface RegisterData {
   password: string;
   confirmPassword: string;
   role: UserRole;
+  referralCode?: string;
   accessCode?: string;
   sponsored?: boolean;
 }
 
 export type UserStatus = "pending" | "active" | "suspended";
 
-export type UserRole = "CopyTrader" | "ProTrader";
+export type UserRole = "CopyTrader" | "ProTrader" | "GrowthSpecialist";
 
 export interface User {
   id?: string;

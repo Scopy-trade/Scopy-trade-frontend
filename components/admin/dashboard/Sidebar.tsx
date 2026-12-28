@@ -13,6 +13,7 @@ const navItems = [
     href: "/admin/dashboard/user-management",
     icon: "group",
   },
+  { label: "Growth Specialists", href: "/admin/dashboard/growth-specialists", icon: "campaign" },
   { label: "Active Trades", href: "/admin/dashboard/active-trades", icon: "show_chart" },
   { label: "Trade History", href: "/admin/dashboard/trade-history", icon: "history" },
   { label: "Audit Logs", href: "/admin/dashboard/logs", icon: "receipt_long" },

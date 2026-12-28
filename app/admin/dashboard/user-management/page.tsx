@@ -5,7 +5,7 @@ import type { GetUserResponse, UserManagementUser } from "@/lib";
 import { adminUserService } from "@/lib/api/admin";
 
 type UserStatus = NonNullable<UserManagementUser["status"]>;
-type UserRole = "ProTrader" | "CopyTrader";
+type UserRole = "ProTrader" | "CopyTrader" | "GrowthSpecialist";
 type RoleFilter = "all" | UserRole;
 type StatusFilter = "all" | UserStatus;
 
@@ -23,6 +23,7 @@ const roleFilters: Array<{ value: RoleFilter; label: string }> = [
   { value: "all", label: "All Users" },
   { value: "ProTrader", label: "Pro Trader" },
   { value: "CopyTrader", label: "Copy Trader" },
+  { value: "GrowthSpecialist", label: "Growth Specialist" },
 ];
 
 const statusStyle: Record<UserStatus, string> = {
@@ -40,6 +41,7 @@ const statusDot: Record<UserStatus, string> = {
 const roleStyle: Record<UserRole, string> = {
   ProTrader: "bg-[#00311f]/40 text-[#4edea3] border-[#4edea3]/20",
   CopyTrader: "bg-[#002371]/40 text-[#b6c4ff] border-[#b6c4ff]/20",
+  GrowthSpecialist: "bg-[#4edea3]/10 text-[#4edea3] border-[#4edea3]/20",
 };
 
 function getInitials(name: string): string {
@@ -60,7 +62,7 @@ function formatDate(value?: string | null): string {
 }
 
 function formatRole(role?: string): string {
-  return role === "ProTrader" ? "Pro Trader" : "Copy Trader";
+  return role === "ProTrader" ? "Pro Trader" : role === "GrowthSpecialist" ? "Growth Specialist" : "Copy Trader";
 }
 
 function MiniStat({

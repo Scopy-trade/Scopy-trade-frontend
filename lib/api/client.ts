@@ -296,6 +296,8 @@ class AuthAPI {
 
     const normalizedRole = user.role.trim();
 
+    if (normalizedRole === "GrowthSpecialist") return "/dashboard/growth-specialist";
+
     if (normalizedRole === "ProTrader" || normalizedRole === "CopyTrader" || normalizedRole === "Copy Trader") {
       try {
         const res = await exchangeService.getUserExchangeConnections();

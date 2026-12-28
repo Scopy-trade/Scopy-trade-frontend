@@ -69,7 +69,9 @@ function Onboarding() {
       router.push(
         user.role === "ProTrader"
           ? "/dashboard/pro-trader"
-          : "/dashboard/copy-trader",
+          : user.role === "GrowthSpecialist"
+            ? "/dashboard/growth-specialist"
+            : "/dashboard/copy-trader",
       );
     } catch {
       window.dispatchEvent(new CustomEvent("show-toast", {

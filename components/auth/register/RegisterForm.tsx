@@ -1,7 +1,7 @@
 // components/auth/register/RegisterForm.tsx
 "use client";
 
-import { useState, FormEvent, ChangeEvent } from "react";
+import { useState, useEffect, FormEvent, ChangeEvent } from "react";
 import Link from "next/link";
 import {
   RiMailLine,
@@ -15,6 +15,7 @@ import {
   RiLineChartLine,
   RiUserFollowLine,
   RiStarLine,
+  RiMegaphoneLine,
 } from "react-icons/ri";
 import { authAPI } from "@/lib/api/client";
 import { UserRole } from "@/lib";
@@ -45,6 +46,12 @@ const roleOptions: RoleOption[] = [
     label: "Pro Trader",
     description: "Publish signals",
     Icon: RiLineChartLine,
+  },
+  {
+    value: "GrowthSpecialist",
+    label: "Growth Specialist",
+    description: "Grow the SCopyTrade community",
+    Icon: RiMegaphoneLine,
   },
 ];
 
@@ -99,6 +106,11 @@ export default function RegisterForm() {
   const [pwdFocused, setPwdFocused] = useState(false);
   const [sponsored, setSponsored] = useState(false);
   const [showSponsoredModal, setShowSponsoredModal] = useState(false);
+  const [referralCode, setReferralCode] = useState("");
+
+  useEffect(() => {
+    setReferralCode(new URLSearchParams(window.location.search).get("ref") || "");
+  }, []);
 
   const strengthInfo = getStrength(password);
   const pwdScore = requirements.filter((r) => r.validator(password)).length;
@@ -121,6 +133,7 @@ export default function RegisterForm() {
         password,
         confirmPassword,
         role,
+        referralCode: referralCode || undefined,
         sponsored: role === "CopyTrader" ? sponsored : undefined,
       });
       window.location.replace(`/verify-email?email=${encodeURIComponent(email)}`);
